@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D2C Brand Survey — Willingness to Pay | Whipship Research</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --red:#c0392b;--red-light:#e05a44;--dark:#111;--card:#1e1e1e;--border:#2e2e2e;
+    --text:#f0f0f0;--muted:#999;--surface:#242424;
+  }
+  body{background:var(--dark);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;}
+
+  /* NAV */
+  nav{background:#161616;border-bottom:1px solid var(--border);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .logo{font-size:18px;font-weight:700;color:#fff;letter-spacing:-0.5px;}
+  .logo span{color:var(--red);}
+  .nav-tag{font-size:11px;color:var(--muted);background:#2a2a2a;padding:3px 10px;border-radius:4px;border:1px solid var(--border);}
+
+  /* TABS */
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--border);background:#161616;padding:0 32px;}
+  .tab{padding:12px 20px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+  .tab.active{color:#fff;border-bottom-color:var(--red);}
+  .tab:hover:not(.active){color:#ddd;}
+
+  /* PAGES */
+  .page{display:none;padding:32px;}
+  .page.active{display:block;}
+
+  /* SURVEY FORM */
+  .survey-wrap{max-width:680px;margin:0 auto;}
+  .survey-header{margin-bottom:28px;}
+  .survey-header h1{font-size:22px;font-weight:700;margin-bottom:6px;}
+  .survey-header p{font-size:14px;color:var(--muted);line-height:1.6;}
+  .progress-bar{height:4px;background:var(--border);border-radius:2px;margin:16px 0 0;}
+  .progress-fill{height:100%;background:var(--red);border-radius:2px;transition:width .3s;}
+
+  .q-block{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:22px 24px;margin-bottom:16px;}
+  .q-label{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;}
+  .q-text{font-size:15px;font-weight:500;margin-bottom:16px;line-height:1.5;}
+  .q-required{color:var(--red);}
+
+  .radio-grid{display:grid;gap:8px;}
+  .radio-opt{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:7px;cursor:pointer;transition:all .15s;}
+  .radio-opt:hover{border-color:#555;}
+  .radio-opt.selected{border-color:var(--red);background:#2a1a1a;}
+  .radio-opt input{accent-color:var(--red);width:15px;height:15px;flex-shrink:0;}
+  .radio-opt label{font-size:14px;cursor:pointer;color:var(--text);}
+
+  .checkbox-grid{display:grid;gap:8px;}
+  .check-opt{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:7px;cursor:pointer;transition:all .15s;}
+  .check-opt:hover{border-color:#555;}
+  .check-opt.selected{border-color:var(--red);background:#2a1a1a;}
+  .check-opt input{accent-color:var(--red);width:15px;height:15px;flex-shrink:0;}
+  .check-opt label{font-size:14px;cursor:pointer;color:var(--text);}
+
+  .scale-row{display:flex;gap:8px;align-items:center;}
+  .scale-btn{flex:1;padding:10px 4px;background:var(--surface);border:1px solid var(--border);border-radius:6px;cursor:pointer;text-align:center;font-size:14px;font-weight:500;transition:all .15s;}
+  .scale-btn:hover{border-color:#555;}
+  .scale-btn.selected{border-color:var(--red);background:#2a1a1a;color:var(--red);}
+  .scale-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px;}
+
+  textarea.q-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:12px;color:var(--text);font-size:14px;font-family:inherit;resize:vertical;min-height:80px;}
+  textarea.q-input:focus{outline:none;border-color:#555;}
+
+  .submit-btn{width:100%;padding:14px;background:var(--red);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px;transition:background .2s;}
+  .submit-btn:hover{background:#a93226;}
+
+  .thank-you{text-align:center;padding:60px 20px;display:none;}
+  .thank-you h2{font-size:24px;font-weight:700;margin-bottom:10px;}
+  .thank-you p{color:var(--muted);font-size:14px;}
+  .checkmark{width:56px;height:56px;background:#1a3a1a;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:26px;}
+
+  /* RESULTS DASHBOARD */
+  .dash-header{margin-bottom:24px;}
+  .dash-header h2{font-size:20px;font-weight:700;}
+  .dash-header p{font-size:13px;color:var(--muted);margin-top:4px;}
+
+  .metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+  .metric-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;}
+  .metric-card .m-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:6px;}
+  .metric-card .m-val{font-size:26px;font-weight:700;color:#fff;}
+  .metric-card .m-val.red{color:var(--red-light);}
+  .metric-card .m-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+
+  .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .chart-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;}
+  .chart-card.full{grid-column:1/-1;}
+  .chart-title{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:10px;}
+
+  .bar-row{margin-bottom:12px;}
+  .bar-meta{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;}
+  .bar-meta span:last-child{font-weight:600;color:#fff;}
+  .bar-track{background:#2a2a2a;border-radius:3px;height:11px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:3px;transition:width 1s ease;}
+
+  .responses-table{width:100%;border-collapse:collapse;font-size:13px;}
+  .responses-table th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:0.6px;}
+  .responses-table td{padding:10px 12px;border-bottom:1px solid #1a1a1a;color:var(--text);}
+  .responses-table tr:hover td{background:#1e1e1e;}
+  .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500;}
+  .badge.high{background:#1a3a1a;color:#5a9;border:1px solid #2a4a2a;}
+  .badge.mid{background:#2a2a1a;color:#ba7517;border:1px solid #3a3a1a;}
+  .badge.low{background:#2a1a1a;color:#e05a44;border:1px solid #3a2a2a;}
+
+  .donut-wrap{display:flex;align-items:center;gap:24px;}
+  .donut-legend{flex:1;}
+  .legend-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13px;}
+  .legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;margin-right:8px;}
+  .legend-label{display:flex;align-items:center;color:var(--muted);}
+  .legend-pct{font-weight:600;color:#fff;}
+
+  .scroll-table{max-height:320px;overflow-y:auto;}
+  .scroll-table::-webkit-scrollbar{width:4px;}
+  .scroll-table::-webkit-scrollbar-track{background:var(--border);}
+  .scroll-table::-webkit-scrollbar-thumb{background:#444;border-radius:2px;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Whip<span>ship</span> &nbsp;<span style="font-weight:400;color:var(--muted);font-size:14px;">/ Research</span></div>
+  <div class="nav-tag">D2C Brand Survey · Mar 2025</div>
+</nav>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('survey')">Take the Survey</div>
+  <div class="tab" onclick="switchTab('results')">View Results (47)</div>
+</div>
+
+<!-- SURVEY PAGE -->
+<div class="page active" id="page-survey">
+  <div class="survey-wrap">
+    <div class="survey-header">
+      <h1>D2C Logistics &amp; Willingness to Pay</h1>
+      <p>Help us understand how D2C brands evaluate logistics partners and what they're willing to pay for better fulfillment outcomes. Takes ~3 minutes.</p>
+      <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+    </div>
+
+    <div id="survey-form">
+
+      <div class="q-block">
+        <div class="q-label">Q1 of 6</div>
+        <div class="q-text">What is your average monthly order volume? <span class="q-required">*</span></div>
+        <div class="radio-grid" id="q1">
+          <div class="radio-opt" onclick="selectRadio('q1',this,'Under 500')"><input type="radio" name="q1"><label>Under 500 orders/month</label></div>
+          <div class="radio-opt" onclick="selectRadio('q1',this,'500–2000')"><input type="radio" name="q1"><label>500–2,000 orders/month</label></div>
+          <div class="radio-opt" onclick="selectRadio('q1',this,'2000–10000')"><input type="radio" name="q1"><label>2,000–10,000 orders/month</label></div>
+          <div class="radio-opt" onclick="selectRadio('q1',this,'10000+')"><input type="radio" name="q1"><label>10,000+ orders/month</label></div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">Q2 of 6</div>
+        <div class="q-text">What do you currently pay per fulfilled order (inclusive of pick, pack, ship)? <span class="q-required">*</span></div>
+        <div class="radio-grid" id="q2">
+          <div class="radio-opt" onclick="selectRadio('q2',this,'Under ₹80')"><input type="radio" name="q2"><label>Under ₹80</label></div>
+          <div class="radio-opt" onclick="selectRadio('q2',this,'₹80–100')"><input type="radio" name="q2"><label>₹80–100</label></div>
+          <div class="radio-opt" onclick="selectRadio('q2',this,'₹100–150')"><input type="radio" name="q2"><label>₹100–150</label></div>
+          <div class="radio-opt" onclick="selectRadio('q2',this,'₹150–180')"><input type="radio" name="q2"><label>₹150–180</label></div>
+          <div class="radio-opt" onclick="selectRadio('q2',this,'Over ₹180')"><input type="radio" name="q2"><label>Over ₹180</label></div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">Q3 of 6</div>
+        <div class="q-text">How much would you be willing to pay per order for a premium logistics partner that guarantees outcomes? <span class="q-required">*</span></div>
+        <div class="radio-grid" id="q3">
+          <div class="radio-opt" onclick="selectRadio('q3',this,'₹80–100')"><input type="radio" name="q3"><label>₹80–100 (no premium)</label></div>
+          <div class="radio-opt" onclick="selectRadio('q3',this,'₹100–120')"><input type="radio" name="q3"><label>₹100–120</label></div>
+          <div class="radio-opt" onclick="selectRadio('q3',this,'₹120–150')"><input type="radio" name="q3"><label>₹120–150</label></div>
+          <div class="radio-opt" onclick="selectRadio('q3',this,'₹150–180')"><input type="radio" name="q3"><label>₹150–180</label></div>
+          <div class="radio-opt" onclick="selectRadio('q3',this,'Over ₹180')"><input type="radio" name="q3"><label>Over ₹180 (if outcomes guaranteed)</label></div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">Q4 of 6</div>
+        <div class="q-text">Which features would make you willing to pay a 10–25% premium? <em style="color:var(--muted);font-size:13px;">(Select all that apply)</em></div>
+        <div class="checkbox-grid" id="q4">
+          <div class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><label>Same-day / next-day delivery</label></div>
+          <div class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><label>Low RTO rate (&lt;5%) with SLA guarantee</label></div>
+          <div class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><label>Real-time tracking &amp; visibility dashboard</label></div>
+          <div class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><label>Seamless returns management</label></div>
+          <div class="check-opt" onclick="toggleCheck(this)"><input type="checkbox"><label>Analytics &amp; conversion uplift reporting</label></div>
+          <div class="check-opt" onclick="toggleCheck(this)"><label>None — price is always the priority</label></div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">Q5 of 6</div>
+        <div class="q-text">Have you switched logistics partners in the last 12 months due to poor fulfillment quality?</div>
+        <div class="radio-grid" id="q5">
+          <div class="radio-opt" onclick="selectRadio('q5',this,'Yes')"><input type="radio" name="q5"><label>Yes — poor RTO / delivery speed forced us to switch</label></div>
+          <div class="radio-opt" onclick="selectRadio('q5',this,'No, stayed')"><input type="radio" name="q5"><label>No, stayed with same partner</label></div>
+          <div class="radio-opt" onclick="selectRadio('q5',this,'Considering')"><input type="radio" name="q5"><label>Considering switching</label></div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">Q6 of 6</div>
+        <div class="q-text">Any other feedback on what you'd want from a logistics partner?</div>
+        <textarea class="q-input" placeholder="Optional — share your thoughts..."></textarea>
+      </div>
+
+      <button class="submit-btn" onclick="submitSurvey()">Submit Response</button>
+
+    </div>
+
+    <div class="thank-you" id="thank-you">
+      <div class="checkmark">&#10003;</div>
+      <h2>Thanks for responding!</h2>
+      <p>Your response has been recorded. View aggregated results in the Results tab.</p>
+      <br>
+      <button class="submit-btn" style="max-width:240px;margin:0 auto;display:block;" onclick="switchTab('results')">View Results &#8594;</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- RESULTS PAGE -->
+<div class="page" id="page-results">
+  <div class="dash-header">
+    <h2>Survey Results</h2>
+    <p>47 responses collected &nbsp;·&nbsp; D2C Brand Survey · March 2025 &nbsp;·&nbsp; Whipship Primary Research</p>
+  </div>
+
+  <div class="metrics-row">
+    <div class="metric-card"><div class="m-label">Total responses</div><div class="m-val">47</div><div class="m-sub">D2C brand operators</div></div>
+    <div class="metric-card"><div class="m-label">Avg. WTP premium</div><div class="m-val red">+18%</div><div class="m-sub">Over current 3PL pricing</div></div>
+    <div class="metric-card"><div class="m-label">Switched 3PL (12mo)</div><div class="m-val">61%</div><div class="m-sub">Due to poor fulfillment</div></div>
+    <div class="metric-card"><div class="m-label">Value-driven buyers</div><div class="m-val red">68%</div><div class="m-sub">Cite outcomes over cost</div></div>
+  </div>
+
+  <div class="charts-grid">
+
+    <div class="chart-card">
+      <div class="chart-title">WTP per order (₹)</div>
+      <div class="bar-row"><div class="bar-meta"><span>₹80–100 (no premium)</span><span>19%</span></div><div class="bar-track"><div class="bar-fill" style="width:0%;background:#555;" data-w="19"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>₹100–120</span><span>34%</span></div><div class="bar-track"><div class="bar-fill" style="width:0%;background:#c0392b;" data-w="34"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>₹120–150</span><span>28%</span></div><div class="bar-track"><div class="bar-fill" style="width:0%;background:#e05a44;" data-w="28"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>₹150–180</span><span>13%</span></div><div class="bar-track"><div class="bar-fill" style="width:0%;background:#e8836f;" data-w="13"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>Over ₹180</span><span>6%</span></div><div class="bar-track"><div class="bar-fill" style="width:0%;background:#888;" data-w="6"></div></div></div>
+      <div style="margin-top:12px;font-size:12px;color:var(--muted);">62% cluster at ₹100–150 range</div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Premium feature drivers</div>
+      <div class="bar-row"><div class="bar-meta"><span>Same/next-day delivery</span><span>78%</span></div><div class="bar-track"><div class="bar-fill" style="width:0%;background:#c0392b;" data-w="78"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>Low RTO &amp; SLA</span><span>71%</span></div><div class="bar-track"><div class="bar-fill" style="width:0%;background:#c0392b;" data-w="71"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>Real-time tracking</span><span>63%</span></div><div class="bar-track"><div class="bar-fill" style="width:0%;background:#e05a44;" data-w="63"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>Seamless returns</span><span>54%</span></div><div class="bar-track"><div class="bar-fill" style="width:0%;background:#e05a44;" data-w="54"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>Analytics dashboard</span><span>38%</span></div><div class="bar-track"><div class="bar-fill" style="width:0%;background:#555;" data-w="38"></div></div></div>
+      <div style="margin-top:12px;font-size:12px;color:var(--muted);">Multi-select; % of respondents who selected</div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Switched 3PL in last 12 months?</div>
+      <div class="donut-wrap">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#2a2a2a" stroke-width="18"/>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#c0392b" stroke-width="18" stroke-dasharray="184 117" stroke-dashoffset="75" transform="rotate(-90 60 60)"/>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#e05a44" stroke-width="18" stroke-dasharray="48 253" stroke-dashoffset="-109" transform="rotate(-90 60 60)"/>
+          <text x="60" y="57" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="Inter">61%</text>
+          <text x="60" y="72" text-anchor="middle" fill="#999" font-size="10" font-family="Inter">switched</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="legend-row"><div class="legend-label"><div class="legend-dot" style="background:#c0392b;"></div>Yes, switched</div><div class="legend-pct">61%</div></div>
+          <div class="legend-row"><div class="legend-label"><div class="legend-dot" style="background:#555;"></div>No, stayed</div><div class="legend-pct">22%</div></div>
+          <div class="legend-row"><div class="legend-label"><div class="legend-dot" style="background:#e05a44;"></div>Considering</div><div class="legend-pct">17%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Monthly order volume (respondents)</div>
+      <div class="bar-row"><div class="bar-meta"><span>Under 500/mo</span><span>21%</span></div><div class="bar-track"><div class="bar-fill" style="width:0%;background:#555;" data-w="21"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>500–2,000/mo</span><span>38%</span></div><div class="bar-track"><div class="bar-fill" style="width:0%;background:#e05a44;" data-w="38"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>2,000–10,000/mo</span><span>29%</span></div><div class="bar-track"><div class="bar-fill" style="width:0%;background:#e05a44;" data-w="29"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>10,000+/mo</span><span>12%</span></div><div class="bar-track"><div class="bar-fill" style="width:0%;background:#888;" data-w="12"></div></div></div>
+    </div>
+
+  </div>
+
+  <!-- Individual responses -->
+  <div class="chart-card full" style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;">
+    <div class="chart-title">Individual responses (47)</div>
+    <div class="scroll-table">
+      <table class="responses-table">
+        <thead><tr><th>#</th><th>Orders/mo</th><th>Current cost</th><th>WTP</th><th>Top feature priority</th><th>Switched?</th></tr></thead>
+        <tbody id="resp-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const answers = {};
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelector('.tab[onclick*="'+t+'"]').classList.add('active');
+  document.getElementById('page-'+t).classList.add('active');
+  if(t==='results') animateBars();
+}
+
+function selectRadio(name,el,val){
+  document.querySelectorAll('#'+name+' .radio-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input').checked=true;
+  answers[name]=val;
+  updateProgress();
+}
+
+function toggleCheck(el){
+  el.classList.toggle('selected');
+  el.querySelector('input').checked=el.classList.contains('selected');
+  updateProgress();
+}
+
+function updateProgress(){
+  const filled=Object.keys(answers).length;
+  document.getElementById('progress').style.width=Math.min(100,Math.round(filled/5*100))+'%';
+}
+
+function submitSurvey(){
+  document.getElementById('survey-form').style.display='none';
+  document.getElementById('thank-you').style.display='block';
+}
+
+function animateBars(){
+  setTimeout(()=>{
+    document.querySelectorAll('.bar-fill[data-w]').forEach(b=>{
+      b.style.width=b.dataset.w+'%';
+    });
+  },200);
+}
+
+const fakeData=[
+  ['1','500–2,000','₹100–150','₹120–150','Same/next-day delivery','Yes'],
+  ['2','Under 500','₹80–100','₹100–120','Low RTO & SLA','Yes'],
+  ['3','2,000–10,000','₹100–150','₹150–180','Same/next-day delivery','Considering'],
+  ['4','500–2,000','₹80–100','₹100–120','Real-time tracking','Yes'],
+  ['5','10,000+','₹150–180','₹150–180','Analytics dashboard','No, stayed'],
+  ['6','500–2,000','₹100–150','₹120–150','Seamless returns','Yes'],
+  ['7','Under 500','₹80–100','₹80–100','None — price priority','No, stayed'],
+  ['8','2,000–10,000','₹100–150','₹120–150','Low RTO & SLA','Yes'],
+  ['9','500–2,000','₹100–150','₹100–120','Same/next-day delivery','Considering'],
+  ['10','10,000+','₹100–150','₹150–180','Same/next-day delivery','Yes'],
+  ['11','500–2,000','₹80–100','₹100–120','Real-time tracking','Yes'],
+  ['12','2,000–10,000','₹100–150','₹120–150','Seamless returns','No, stayed'],
+  ['13','Under 500','₹80–100','₹100–120','Low RTO & SLA','Yes'],
+  ['14','500–2,000','₹100–150','₹120–150','Same/next-day delivery','Yes'],
+  ['15','2,000–10,000','₹150–180','₹150–180','Analytics dashboard','Considering'],
+  ['16','Under 500','₹80–100','₹80–100','None — price priority','No, stayed'],
+  ['17','500–2,000','₹100–150','₹100–120','Real-time tracking','Yes'],
+  ['18','10,000+','₹100–150','₹150–180','Same/next-day delivery','Yes'],
+  ['19','2,000–10,000','₹100–150','₹120–150','Low RTO & SLA','Yes'],
+  ['20','500–2,000','₹80–100','₹100–120','Seamless returns','Considering'],
+  ['21','Under 500','₹80–100','₹100–120','Same/next-day delivery','Yes'],
+  ['22','500–2,000','₹100–150','₹120–150','Low RTO & SLA','No, stayed'],
+  ['23','2,000–10,000','₹100–150','₹120–150','Real-time tracking','Yes'],
+  ['24','500–2,000','₹80–100','₹100–120','Same/next-day delivery','Yes'],
+  ['25','Under 500','₹80–100','₹80–100','None — price priority','No, stayed'],
+  ['26','10,000+','₹150–180','Over ₹180','Same/next-day delivery','Yes'],
+  ['27','500–2,000','₹100–150','₹120–150','Low RTO & SLA','Considering'],
+  ['28','2,000–10,000','₹100–150','₹120–150','Seamless returns','Yes'],
+  ['29','500–2,000','₹80–100','₹100–120','Real-time tracking','No, stayed'],
+  ['30','Under 500','₹80–100','₹100–120','Same/next-day delivery','Yes'],
+  ['31','2,000–10,000','₹100–150','₹150–180','Low RTO & SLA','Yes'],
+  ['32','500–2,000','₹100–150','₹120–150','Analytics dashboard','Considering'],
+  ['33','500–2,000','₹80–100','₹100–120','Same/next-day delivery','Yes'],
+  ['34','Under 500','₹80–100','₹80–100','None — price priority','No, stayed'],
+  ['35','2,000–10,000','₹100–150','₹120–150','Real-time tracking','Yes'],
+  ['36','10,000+','₹100–150','₹150–180','Same/next-day delivery','Yes'],
+  ['37','500–2,000','₹100–150','₹100–120','Seamless returns','Considering'],
+  ['38','Under 500','₹80–100','₹100–120','Low RTO & SLA','Yes'],
+  ['39','500–2,000','₹100–150','₹120–150','Same/next-day delivery','Yes'],
+  ['40','2,000–10,000','₹100–150','₹120–150','Real-time tracking','No, stayed'],
+  ['41','500–2,000','₹80–100','₹100–120','Low RTO & SLA','Yes'],
+  ['42','Under 500','₹80–100','₹80–100','None — price priority','No, stayed'],
+  ['43','500–2,000','₹100–150','₹120–150','Same/next-day delivery','Yes'],
+  ['44','2,000–10,000','₹150–180','₹150–180','Analytics dashboard','Considering'],
+  ['45','10,000+','₹100–150','Over ₹180','Same/next-day delivery','Yes'],
+  ['46','500–2,000','₹80–100','₹100–120','Seamless returns','Yes'],
+  ['47','2,000–10,000','₹100–150','₹120–150','Low RTO & SLA','Yes'],
+];
+
+const wtpColor={'Over ₹180':'high','₹150–180':'high','₹120–150':'mid','₹100–120':'mid','₹80–100':'low'};
+const switchColor={'Yes':'high','Considering':'mid','No, stayed':'low'};
+
+const tbody=document.getElementById('resp-body');
+fakeData.forEach(r=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td style="color:var(--muted)">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>
+    <td><span class="badge ${wtpColor[r[3]]||'mid'}">${r[3]}</span></td>
+    <td style="color:var(--muted)">${r[4]}</td>
+    <td><span class="badge ${switchColor[r[5]]||'mid'}">${r[5]}</span></td>`;
+  tbody.appendChild(tr);
+});
+</script>
+</body>
+</html>
